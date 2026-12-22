@@ -77,6 +77,15 @@ class MainActivity : AppCompatActivity() {
                 delay(3000)
             }
         }
+        binding.btnSend.setOnClickListener {
+            val text = binding.etMessage.text.toString().trim()
+            val selectedColorHex = colorOptions[binding.spinnerColor.selectedItemPosition].second
+
+            if (savedUsername.isNotEmpty() && text.isNotEmpty()) {
+                binding.etMessage.text.clear()
+                sendNewMessage(savedUsername, text, selectedColorHex)
+            }
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
