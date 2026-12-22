@@ -11,8 +11,10 @@ import androidx.core.view.WindowInsetsCompat
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.launch
 import androidx.recyclerview.widget.LinearLayoutManager
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import com.example.pabachatroom.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
@@ -69,6 +71,12 @@ class MainActivity : AppCompatActivity() {
                 logoutUser(prefs)
             }
         }
+        lifecycleScope.launch {
+            while (isActive) {
+                loadMessages()
+                delay(3000)
+            }
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -115,6 +123,27 @@ class MainActivity : AppCompatActivity() {
             } finally {
                 binding.btnAuth.isEnabled = true
                 updateSessionUI(isLoggedIn = savedUsername.isNotEmpty())
+            }
+        }
+    }
+    private fun logoutUser(prefs: SharedPreferences) {
+        binding.btnAuth.isEnabled = false
+
+        lifecycleScope.launch {
+            try {
+                if (savedUserId.isNotEmpty()) {
+                    ChatClient.service.removeUser(savedUserId)
+                }
+            } catch (e: Exception) {
+            } finally {
+                savedUsername = ""
+                savedUserId = ""
+                prefs.edit().remove("username").remove("userId").apply()
+                binding.etSender.text.clear()
+
+                binding.btnAuth.isEnabled = true
+                updateSessionUI(isLoggedIn = false)
+                chatAdapter.updateData(currentMessages, "")
             }
         }
     }
