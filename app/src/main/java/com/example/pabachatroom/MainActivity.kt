@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.pabachatroom.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
@@ -36,6 +37,18 @@ class MainActivity : AppCompatActivity() {
             colorOptions.map { it.first }
         )
         val prefs = getSharedPreferences("ChatPrefs", Context.MODE_PRIVATE)
+        savedUsername = prefs.getString("username", "") ?: ""
+        savedUserId = prefs.getString("userId", "") ?: ""
+        val savedColorIndex = prefs.getInt("colorIndex", 0)
+        binding.spinnerColor.setSelection(savedColorIndex)
+
+        chatAdapter = ChatAdapter(messages = emptyList(), currentUser = savedUsername)
+        binding.rvChat.apply {
+            layoutManager = LinearLayoutManager(this@MainActivity).apply {
+                stackFromEnd = true
+            }
+            adapter = chatAdapter
+        }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
