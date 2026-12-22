@@ -1,5 +1,7 @@
 package com.example.pabachatroom
 
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.example.pabachatroom.databinding.BubbleLeftBinding
 import com.example.pabachatroom.databinding.BubbleRightBinding
@@ -8,6 +10,27 @@ class ChatAdapter(
     private var messages: List<ChatMessage>,
     private var currentUser: String
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): RecyclerView.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+
+        return if (viewType == VIEW_TYPE_RIGHT) {
+            val binding = BubbleRightBinding.inflate(inflater, parent, false)
+            RightViewHolder(binding)
+        } else {
+            val binding = BubbleLeftBinding.inflate(inflater, parent, false)
+            LeftViewHolder(binding)
+        }
+    }
+
+    override fun onBindViewHolder(
+        holder: RecyclerView.ViewHolder,
+        position: Int
+    ) {
+        TODO("Not yet implemented")
+    }
 
     companion object {
         private const val VIEW_TYPE_RIGHT = 1
@@ -30,6 +53,8 @@ class ChatAdapter(
             VIEW_TYPE_LEFT
         }
     }
+
+    override fun getItemCount(): Int = messages.size
 }
 
 
