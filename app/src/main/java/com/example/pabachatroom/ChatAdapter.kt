@@ -71,6 +71,12 @@ class ChatAdapter(
     }
 
     override fun getItemCount(): Int = messages.size
+
+    fun updateData(newMessages: List<ChatMessage>, user: String) {
+        messages = newMessages
+        currentUser = user
+        notifyDataSetChanged()
+    }
 }
 
 
