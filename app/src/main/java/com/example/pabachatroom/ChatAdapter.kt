@@ -1,5 +1,6 @@
 package com.example.pabachatroom
 
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -25,11 +26,26 @@ class ChatAdapter(
         }
     }
 
-    override fun onBindViewHolder(
-        holder: RecyclerView.ViewHolder,
-        position: Int
-    ) {
-        TODO("Not yet implemented")
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val item = messages[position]
+        val bubbleColor = try {
+            Color.parseColor(item.color)
+        } catch (e: Exception) {
+            Color.parseColor("#DBEAFE")
+        }
+
+        when (holder) {
+            is RightViewHolder -> {
+                holder.binding.tvMessageRight.text = item.message
+                holder.binding.root.setCardBackgroundColor(bubbleColor)
+            }
+
+            is LeftViewHolder -> {
+                holder.binding.tvSenderLeft.text = item.sender
+                holder.binding.tvMessageLeft.text = item.message
+                holder.binding.root.setCardBackgroundColor(bubbleColor)
+            }
+        }
     }
 
     companion object {
