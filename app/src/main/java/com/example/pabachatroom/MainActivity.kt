@@ -48,6 +48,7 @@ class MainActivity : AppCompatActivity() {
         savedUserId = prefs.getString("userId", "") ?: ""
         val savedColorIndex = prefs.getInt("colorIndex", 0)
         binding.spinnerColor.setSelection(savedColorIndex)
+        updateSessionUI(isLoggedIn = savedUsername.isNotEmpty())
 
         chatAdapter = ChatAdapter(messages = emptyList(), currentUser = savedUsername)
         binding.rvChat.apply {
@@ -85,6 +86,7 @@ class MainActivity : AppCompatActivity() {
                 binding.etMessage.text.clear()
                 sendNewMessage(savedUsername, text, selectedColorHex)
             }
+
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -153,6 +155,59 @@ class MainActivity : AppCompatActivity() {
                 binding.btnAuth.isEnabled = true
                 updateSessionUI(isLoggedIn = false)
                 chatAdapter.updateData(currentMessages, "")
+            }
+        }
+    }
+    private fun updateSessionUI(isLoggedIn: Boolean) {
+        if (isLoggedIn) {
+            binding.etSender.setText(savedUsername)
+            binding.etSender.isEnabled = false
+            binding.spinnerColor.isEnabled = false
+            binding.btnAuth.text = "Logout"
+            binding.etMessage.isEnabled = true
+            binding.btnSend.isEnabled = true
+        } else {
+            binding.etSender.isEnabled = true
+            binding.spinnerColor.isEnabled = true
+            binding.btnAuth.text = "Mulai"
+            binding.etMessage.isEnabled = false
+            binding.btnSend.isEnabled = false
+        }
+    }
+    private suspend fun loadMessages() {
+        try {
+            val messages = ChatClient.service.getMessages()
+
+            if (messages != currentMessages) {
+                val isNewMessageAdded = messages.size > currentMessages.size
+                currentMessages = messages
+                chatAdapter.updateData(currentMessages, savedUsername)
+
+                if (isNewMessageAdded && currentMessages.isNotEmpty()) {
+                    binding.rvChat.scrollToPosition(currentMessages.size - 1)
+                }
+            }
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun sendNewMessage(sender: String, message: String, colorHex: String) {
+        lifecycleScope.launch {
+            try {
+                val newChat = ChatMessage(
+                    sender = sender,
+                    message = message,
+                    color = colorHex
+                )
+
+                ChatClient.service.sendMessage(newChat)
+                loadMessages()
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@MainActivity,
+                    "Gagal mengirim pesan",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
